@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Ticket System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="h3 mb-4">
+            <i class="fas fa-chart-bar me-2"></i>Analytics
+        </h1>
+    </div>
+</div>
+
+<!-- Overview Stats -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Overview
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <h3 class="text-primary">{{ total_tickets }}</h3>
+                        <p class="text-muted">Total Tickets</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-success">{{ category_stats.values() | map(attribute='open') | sum }}</h3>
+                        <p class="text-muted">Open Tickets</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-danger">{{ category_stats.values() | map(attribute='closed') | sum }}</h3>
+                        <p class="text-muted">Closed Tickets</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-warning">{{ category_stats.values() | map(attribute='claimed') | sum }}</h3>
+                        <p class="text-muted">Claimed Tickets</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Breakdown -->
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Category Breakdown
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Total</th>
+                                <th>Open</th>
+                                <th>Closed</th>
+                                <th>Claimed</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat_id, stats in category_stats.items() %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-info">{{ cat_id }}</span>
+                                    {{ categories[cat_id].name }}
+                                </td>
+                                <td><strong>{{ stats.total }}</strong></td>
+                                <td>
+                                    <span class="badge bg-success">{{ stats.open }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-danger">{{ stats.closed }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-warning">{{ stats.claimed }}</span>
+                                </td>
+                                <td>
+                                    {% set progress = (stats.closed / stats.total * 100) if stats.total > 0 else 0 %}
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ progress }}%" 
+                                             aria-valuenow="{{ progress }}" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                            {{ "%.1f"|format(progress) }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Category Distribution
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart" width="400" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Users -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-users me-2"></i>Top Users by Ticket Count
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if top_users %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Total</th>
+                                <th>Open</th>
+                                <th>Closed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user_id, stats in top_users %}
+                            <tr>
+                                <td>
+                                    <span class="text-muted">{{ user_id }}</span>
+                                </td>
+                                <td><strong>{{ stats.total }}</strong></td>
+                                <td>
+                                    <span class="badge bg-success">{{ stats.open }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-danger">{{ stats.closed }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-users fa-3x mb-3"></i>
+                    <p>No user data available</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Recent Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_tickets %}
+                <div class="list-group list-group-flush">
+                    {% for ticket in recent_tickets[:10] %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">
+                                <code>{{ ticket.ticket_id }}</code>
+                            </h6>
+                            <small class="text-muted">
+                                {{ ticket.category }} • 
+                                {% if ticket.status == 'open' %}
+                                    <span class="text-success">Open</span>
+                                {% else %}
+                                    <span class="text-danger">Closed</span>
+                                {% endif %}
+                            </small>
+                        </div>
+                        <small class="text-muted">{{ ticket.created_at[:16] }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-clock fa-3x mb-3"></i>
+                    <p>No recent activity</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Category Distribution Chart
+const ctx = document.getElementById('categoryChart').getContext('2d');
+const categoryData = {
+    labels: [
+        {% for cat_id in category_stats.keys() %}
+        '{{ cat_id }}',
+        {% endfor %}
+    ],
+    datasets: [{
+        data: [
+            {% for stats in category_stats.values() %}
+            {{ stats.total }},
+            {% endfor %}
+        ],
+        backgroundColor: [
+            '#ff6b35',
+            '#4ecdc4', 
+            '#45b7d1',
+            '#ffa726',
+            '#66bb6a'
+        ]
+    }]
+};
+
+new Chart(ctx, {
+    type: 'doughnut',
+    data: categoryData,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

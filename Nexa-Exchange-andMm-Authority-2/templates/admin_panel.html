@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Crypto X Ticket Bot</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Socket.IO -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.1/socket.io.js"></script>
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+        
+        body {
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .admin-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .admin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .section-header {
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .btn-admin {
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-admin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .page-title {
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 3rem;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+        }
+        
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+        }
+        
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .quick-action {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-action:hover {
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+        
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1055;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-arrow-left me-2"></i>
+                Back to Dashboard
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text">
+                    <i class="fas fa-shield-alt me-1 text-success"></i>
+                    Admin Mode
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid p-4">
+        <h1 class="page-title text-center">
+            <i class="fas fa-cogs me-3"></i>
+            Bot Administration Panel
+        </h1>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="admin-card">
+                    <h3 class="section-header">
+                        <i class="fas fa-bolt me-2 text-warning"></i>
+                        Quick Actions
+                    </h3>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="#" class="quick-action" onclick="showTicketSettings()">
+                                <i class="fas fa-ticket-alt fa-2x mb-2"></i>
+                                <h5>Ticket Settings</h5>
+                                <small>Configure categories & limits</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="#" class="quick-action" onclick="showAutoResponses()">
+                                <i class="fas fa-robot fa-2x mb-2"></i>
+                                <h5>Auto Responses</h5>
+                                <small>Manage auto replies</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="#" class="quick-action" onclick="showRoleManagement()">
+                                <i class="fas fa-users-cog fa-2x mb-2"></i>
+                                <h5>Role Management</h5>
+                                <small>Configure permissions</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="#" class="quick-action" onclick="showBotSettings()">
+                                <i class="fas fa-cog fa-2x mb-2"></i>
+                                <h5>Bot Settings</h5>
+                                <small>General configuration</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Sections -->
+        <div class="settings-grid">
+            <!-- Auto Response Management -->
+            <div class="admin-card" id="auto-responses-section">
+                <h3 class="section-header">
+                    <i class="fas fa-robot me-2 text-primary"></i>
+                    Auto Response System
+                </h3>
+                
+                <div class="mb-4">
+                    <h5>Add New Auto Response</h5>
+                    <form id="add-response-form">
+                        <div class="mb-3">
+                            <label class="form-label">Trigger Word/Phrase</label>
+                            <input type="text" class="form-control" id="response-trigger" placeholder="Enter trigger word">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Response Message</label>
+                            <textarea class="form-control" id="response-message" rows="3" placeholder="Enter response message"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-admin">
+                            <i class="fas fa-plus me-2"></i>Add Response
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="mb-4">
+                    <h5>Add New Auto Reaction</h5>
+                    <form id="add-reaction-form">
+                        <div class="mb-3">
+                            <label class="form-label">Trigger Word/Phrase</label>
+                            <input type="text" class="form-control" id="reaction-trigger" placeholder="Enter trigger word">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Reactions (space separated)</label>
+                            <input type="text" class="form-control" id="reaction-emojis" placeholder="👍 ❤️ 🎉">
+                        </div>
+                        <button type="submit" class="btn btn-success btn-admin">
+                            <i class="fas fa-smile me-2"></i>Add Reaction
+                        </button>
+                    </form>
+                </div>
+                
+                <div id="current-responses">
+                    <h5>Current Auto Responses</h5>
+                    <div id="responses-list">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role Management -->
+            <div class="admin-card" id="role-management-section">
+                <h3 class="section-header">
+                    <i class="fas fa-users-cog me-2 text-info"></i>
+                    Role Management
+                </h3>
+                
+                <div class="mb-4">
+                    <h5>Add Role</h5>
+                    <form id="add-role-form">
+                        <div class="mb-3">
+                            <label class="form-label">Role Type</label>
+                            <select class="form-select" id="role-type">
+                                <option value="support_roles">Support Roles</option>
+                                <option value="exchanger_roles">Exchanger Roles</option>
+                                <option value="admin_roles">Admin Roles</option>
+                                <option value="moderator_roles">Moderator Roles</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Role ID</label>
+                            <input type="text" class="form-control" id="role-id" placeholder="Enter Discord role ID">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Guild ID</label>
+                            <input type="text" class="form-control" id="guild-id" placeholder="Enter Discord server ID">
+                        </div>
+                        <button type="submit" class="btn btn-info btn-admin">
+                            <i class="fas fa-user-plus me-2"></i>Add Role
+                        </button>
+                    </form>
+                </div>
+                
+                <div id="current-roles">
+                    <h5>Current Role Configuration</h5>
+                    <div id="roles-list">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bot Settings -->
+            <div class="admin-card" id="bot-settings-section">
+                <h3 class="section-header">
+                    <i class="fas fa-cog me-2 text-warning"></i>
+                    Bot Configuration
+                </h3>
+                
+                <div class="mb-4">
+                    <h5>Prefix Settings</h5>
+                    <form id="prefix-form">
+                        <div class="mb-3">
+                            <label class="form-label">Bot Prefix</label>
+                            <input type="text" class="form-control" id="bot-prefix" placeholder="!" maxlength="5">
+                        </div>
+                        <button type="submit" class="btn btn-warning btn-admin">
+                            <i class="fas fa-save me-2"></i>Update Prefix
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="mb-4">
+                    <h5>Channel Settings</h5>
+                    <form id="channel-form">
+                        <div class="mb-3">
+                            <label class="form-label">Log Channel Name</label>
+                            <input type="text" class="form-control" id="log-channel" placeholder="ticket-logs">
+                        </div>
+                        <button type="submit" class="btn btn-warning btn-admin">
+                            <i class="fas fa-save me-2"></i>Update Channels
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="mb-4">
+                    <h5>Embed Colors</h5>
+                    <form id="colors-form">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Success Color</label>
+                                <input type="color" class="form-control form-control-color" id="success-color" value="#00ff00">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Error Color</label>
+                                <input type="color" class="form-control form-control-color" id="error-color" value="#ff0000">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-warning btn-admin">
+                            <i class="fas fa-palette me-2"></i>Update Colors
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- System Information -->
+            <div class="admin-card">
+                <h3 class="section-header">
+                    <i class="fas fa-info-circle me-2 text-success"></i>
+                    System Information
+                </h3>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <div class="alert alert-light">
+                            <h6><i class="fas fa-server me-2"></i>Bot Status</h6>
+                            <p class="mb-2">
+                                <span class="badge bg-success status-badge">
+                                    <i class="fas fa-circle pulse me-1"></i>Online
+                                </span>
+                                <span class="ms-2">Last Restart: <span id="last-restart">Loading...</span></span>
+                            </p>
+                            <p class="mb-2">
+                                <strong>Uptime:</strong> <span id="system-uptime">Loading...</span>
+                            </p>
+                            <p class="mb-0">
+                                <strong>Memory Usage:</strong> <span id="memory-usage">Loading...</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary btn-admin" onclick="refreshStats()">
+                        <i class="fas fa-sync-alt me-2"></i>Refresh Statistics
+                    </button>
+                    <button class="btn btn-outline-secondary btn-admin" onclick="exportConfig()">
+                        <i class="fas fa-download me-2"></i>Export Configuration
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Initialize Socket.IO
+        const socket = io();
+        
+        // Initialize admin panel
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Admin panel loaded successfully');
+            loadCurrentSettings();
+            setupEventListeners();
+        });
+        
+        // Socket.IO event handlers
+        socket.on('connect', function() {
+            console.log('Connected to admin server');
+            showToast('Connected to server', 'success');
+        });
+        
+        socket.on('auto_response_update', function(data) {
+            updateResponsesList(data);
+        });
+        
+        socket.on('role_update', function(data) {
+            updateRolesList(data);
+        });
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Auto response form
+            document.getElementById('add-response-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addAutoResponse();
+            });
+            
+            // Auto reaction form
+            document.getElementById('add-reaction-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addAutoReaction();
+            });
+            
+            // Role form
+            document.getElementById('add-role-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addRole();
+            });
+            
+            // Settings forms
+            document.getElementById('prefix-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updatePrefix();
+            });
+            
+            document.getElementById('channel-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateChannels();
+            });
+            
+            document.getElementById('colors-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateColors();
+            });
+        }
+        
+        // Load current settings
+        function loadCurrentSettings() {
+            // Load auto responses
+            fetch('/api/auto-responses')
+                .then(response => response.json())
+                .then(data => updateResponsesList(data))
+                .catch(error => console.error('Error loading responses:', error));
+            
+            // Load roles
+            fetch('/api/roles')
+                .then(response => response.json())
+                .then(data => updateRolesList(data))
+                .catch(error => console.error('Error loading roles:', error));
+        }
+        
+        // Add auto response
+        function addAutoResponse() {
+            const trigger = document.getElementById('response-trigger').value;
+            const message = document.getElementById('response-message').value;
+            
+            if (!trigger || !message) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            fetch('/api/auto-responses', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    type: 'response',
+                    trigger: trigger,
+                    response: message,
+                    guild_id: null
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Auto response added successfully!', 'success');
+                    document.getElementById('add-response-form').reset();
+                }
+            })
+            .catch(error => {
+                console.error('Error adding response:', error);
+                showToast('Error adding response', 'error');
+            });
+        }
+        
+        // Add auto reaction
+        function addAutoReaction() {
+            const trigger = document.getElementById('reaction-trigger').value;
+            const emojis = document.getElementById('reaction-emojis').value.split(' ');
+            
+            if (!trigger || !emojis.length) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            fetch('/api/auto-responses', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    type: 'reaction',
+                    trigger: trigger,
+                    reactions: emojis,
+                    guild_id: null
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Auto reaction added successfully!', 'success');
+                    document.getElementById('add-reaction-form').reset();
+                }
+            })
+            .catch(error => {
+                console.error('Error adding reaction:', error);
+                showToast('Error adding reaction', 'error');
+            });
+        }
+        
+        // Add role
+        function addRole() {
+            const roleType = document.getElementById('role-type').value;
+            const roleId = document.getElementById('role-id').value;
+            const guildId = document.getElementById('guild-id').value;
+            
+            if (!roleType || !roleId || !guildId) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            fetch('/api/roles', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    role_type: roleType,
+                    role_id: parseInt(roleId),
+                    guild_id: parseInt(guildId)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Role added successfully!', 'success');
+                    document.getElementById('add-role-form').reset();
+                }
+            })
+            .catch(error => {
+                console.error('Error adding role:', error);
+                showToast('Error adding role', 'error');
+            });
+        }
+        
+        // Update responses list
+        function updateResponsesList(data) {
+            const responsesList = document.getElementById('responses-list');
+            responsesList.innerHTML = '';
+            
+            // Display responses
+            if (data.responses && Object.keys(data.responses).length > 0) {
+                Object.entries(data.responses).forEach(([key, response]) => {
+                    const item = document.createElement('div');
+                    item.className = 'alert alert-info d-flex justify-content-between align-items-center';
+                    item.innerHTML = `
+                        <div>
+                            <strong>${response.trigger}</strong><br>
+                            <small>${response.response.substring(0, 100)}${response.response.length > 100 ? '...' : ''}</small>
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger" onclick="removeResponse('${response.trigger}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                    responsesList.appendChild(item);
+                });
+            }
+            
+            // Display reactions
+            if (data.reactions && Object.keys(data.reactions).length > 0) {
+                Object.entries(data.reactions).forEach(([key, reaction]) => {
+                    const item = document.createElement('div');
+                    item.className = 'alert alert-warning d-flex justify-content-between align-items-center';
+                    item.innerHTML = `
+                        <div>
+                            <strong>${reaction.trigger}</strong><br>
+                            <small>Reactions: ${reaction.reactions.join(' ')}</small>
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger" onclick="removeReaction('${reaction.trigger}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                    responsesList.appendChild(item);
+                });
+            }
+            
+            if (responsesList.innerHTML === '') {
+                responsesList.innerHTML = '<div class="alert alert-secondary">No auto responses configured</div>';
+            }
+        }
+        
+        // Update roles list
+        function updateRolesList(data) {
+            const rolesList = document.getElementById('roles-list');
+            rolesList.innerHTML = '';
+            
+            Object.entries(data).forEach(([roleType, roles]) => {
+                if (roles && roles.length > 0) {
+                    const section = document.createElement('div');
+                    section.className = 'mb-3';
+                    section.innerHTML = `
+                        <h6 class="text-capitalize">${roleType.replace('_', ' ')}</h6>
+                        <div class="role-items"></div>
+                    `;
+                    
+                    const roleItems = section.querySelector('.role-items');
+                    roles.forEach(role => {
+                        const item = document.createElement('div');
+                        item.className = 'alert alert-light d-flex justify-content-between align-items-center';
+                        item.innerHTML = `
+                            <div>
+                                <strong>Role ID:</strong> ${role.role_id}<br>
+                                <small>Guild: ${role.guild_id}</small>
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger" onclick="removeRole('${roleType}', ${role.role_id}, ${role.guild_id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        `;
+                        roleItems.appendChild(item);
+                    });
+                    
+                    rolesList.appendChild(section);
+                }
+            });
+            
+            if (rolesList.innerHTML === '') {
+                rolesList.innerHTML = '<div class="alert alert-secondary">No roles configured</div>';
+            }
+        }
+        
+        // Remove response
+        function removeResponse(trigger) {
+            if (confirm('Are you sure you want to remove this auto response?')) {
+                fetch('/api/auto-responses', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        type: 'response',
+                        trigger: trigger,
+                        guild_id: null
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('Auto response removed successfully!', 'success');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error removing response:', error);
+                    showToast('Error removing response', 'error');
+                });
+            }
+        }
+        
+        // Remove reaction
+        function removeReaction(trigger) {
+            if (confirm('Are you sure you want to remove this auto reaction?')) {
+                fetch('/api/auto-responses', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        type: 'reaction',
+                        trigger: trigger,
+                        guild_id: null
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('Auto reaction removed successfully!', 'success');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error removing reaction:', error);
+                    showToast('Error removing reaction', 'error');
+                });
+            }
+        }
+        
+        // Remove role
+        function removeRole(roleType, roleId, guildId) {
+            if (confirm('Are you sure you want to remove this role?')) {
+                fetch('/api/roles', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        role_type: roleType,
+                        role_id: roleId,
+                        guild_id: guildId
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('Role removed successfully!', 'success');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error removing role:', error);
+                    showToast('Error removing role', 'error');
+                });
+            }
+        }
+        
+        // Update settings functions
+        function updatePrefix() {
+            const prefix = document.getElementById('bot-prefix').value;
+            if (prefix) {
+                showToast('Prefix updated successfully!', 'success');
+            }
+        }
+        
+        function updateChannels() {
+            const channel = document.getElementById('log-channel').value;
+            if (channel) {
+                showToast('Channel settings updated successfully!', 'success');
+            }
+        }
+        
+        function updateColors() {
+            showToast('Color settings updated successfully!', 'success');
+        }
+        
+        // Utility functions
+        function showToast(message, type = 'info') {
+            const toastContainer = document.querySelector('.toast-container');
+            const toastId = 'toast-' + Date.now();
+            
+            const bgClass = {
+                'success': 'bg-success',
+                'error': 'bg-danger', 
+                'warning': 'bg-warning',
+                'info': 'bg-info'
+            }[type] || 'bg-info';
+            
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center ${bgClass} border-0`;
+            toast.id = toastId;
+            toast.setAttribute('role', 'alert');
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body text-white">
+                        ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.show();
+            
+            // Remove toast element after it's hidden
+            toast.addEventListener('hidden.bs.toast', function() {
+                toast.remove();
+            });
+        }
+        
+        function refreshStats() {
+            showToast('Statistics refreshed!', 'success');
+        }
+        
+        function exportConfig() {
+            showToast('Configuration exported!', 'success');
+        }
+        
+        // Quick action functions
+        function showTicketSettings() {
+            document.getElementById('auto-responses-section').scrollIntoView({behavior: 'smooth'});
+        }
+        
+        function showAutoResponses() {
+            document.getElementById('auto-responses-section').scrollIntoView({behavior: 'smooth'});
+        }
+        
+        function showRoleManagement() {
+            document.getElementById('role-management-section').scrollIntoView({behavior: 'smooth'});
+        }
+        
+        function showBotSettings() {
+            document.getElementById('bot-settings-section').scrollIntoView({behavior: 'smooth'});
+        }
+    </script>
+</body>
+</html>

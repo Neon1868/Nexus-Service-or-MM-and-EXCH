@@ -1,0 +1,37 @@
+{
+  "claim_button": {
+    "label": "Claim Ticket",
+    "emoji": "\ud83c\udfab",
+    "color": "success"
+  },
+  "unclaim_button": {
+    "label": "Unclaim Ticket",
+    "emoji": "\ud83d\udd13",
+    "color": "secondary"
+  },
+  "close_button": {
+    "label": "Close Ticket",
+    "emoji": "\ud83d\udd12",
+    "color": "danger"
+  },
+  "done_button": {
+    "label": "Mark as Done",
+    "emoji": "\u2705",
+    "color": "success"
+  },
+  "delete_button": {
+    "label": "Delete Ticket",
+    "emoji": "\ud83d\uddd1\ufe0f",
+    "color": "danger"
+  },
+  "create_ticket_button": {
+    "label": "Create Ticket",
+    "emoji": "\ud83d\udccb",
+    "color": "success"
+  },
+  "rates_button": {
+    "label": "Rates",
+    "emoji": "\ud83d\udcb0",
+    "color": "primary"
+  }
+}

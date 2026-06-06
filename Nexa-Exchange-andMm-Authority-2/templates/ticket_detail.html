@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket {{ ticket.ticket_id }} - Ticket System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-ticket-alt me-2"></i>Ticket Details
+            </h1>
+            <a href="{{ url_for('tickets_page') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Tickets
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Ticket Information -->
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Ticket Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Ticket ID</h6>
+                        <p><code>{{ ticket.ticket_id }}</code></p>
+                        
+                        <h6>Category</h6>
+                        <p>
+                            <span class="badge bg-info">{{ ticket.category }}</span>
+                            - {{ categories[ticket.category].name }}
+                        </p>
+                        
+                        <h6>Status</h6>
+                        <p>
+                            {% if ticket.status == 'open' %}
+                                <span class="badge bg-success">Open</span>
+                            {% else %}
+                                <span class="badge bg-danger">Closed</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>User ID</h6>
+                        <p><span class="text-muted">{{ ticket.user_id }}</span></p>
+                        
+                        <h6>Claimed By</h6>
+                        <p>
+                            {% if ticket.claimed_by %}
+                                <span class="text-muted">{{ ticket.claimed_by }}</span>
+                            {% else %}
+                                <span class="text-muted">None</span>
+                            {% endif %}
+                        </p>
+                        
+                        <h6>Panel</h6>
+                        <p>
+                            {% if ticket.panel_name %}
+                                {{ ticket.panel_name }}
+                            {% else %}
+                                <span class="text-muted">Command Created</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                {% if ticket.form_data %}
+                <hr>
+                <h6>Form Data</h6>
+                <div class="row">
+                    {% for key, value in ticket.form_data.items() %}
+                    <div class="col-md-6 mb-2">
+                        <strong>{{ key.replace('_', ' ').title() }}:</strong> {{ value }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Timeline
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-primary"></div>
+                        <div class="timeline-content">
+                            <h6>Created</h6>
+                            <small class="text-muted">{{ ticket.created_at }}</small>
+                        </div>
+                    </div>
+                    
+                    {% if ticket.claimed_by %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-warning"></div>
+                        <div class="timeline-content">
+                            <h6>Claimed</h6>
+                            <small class="text-muted">By User {{ ticket.claimed_by }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if ticket.status == 'closed' %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-danger"></div>
+                        <div class="timeline-content">
+                            <h6>Closed</h6>
+                            <small class="text-muted">{{ ticket.closed_at or 'Unknown time' }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-tools me-2"></i>Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if ticket.status == 'open' %}
+                <div class="btn-group me-2" role="group">
+                    {% if not ticket.claimed_by %}
+                    <button class="btn btn-success" onclick="claimTicket('{{ ticket.ticket_id }}')">
+                        <i class="fas fa-hand-paper me-1"></i>Claim Ticket
+                    </button>
+                    {% else %}
+                    <button class="btn btn-warning" onclick="unclaimTicket('{{ ticket.ticket_id }}')">
+                        <i class="fas fa-times me-1"></i>Unclaim Ticket
+                    </button>
+                    {% endif %}
+                </div>
+                
+                <button class="btn btn-danger" onclick="closeTicket('{{ ticket.ticket_id }}')">
+                    <i class="fas fa-lock me-1"></i>Close Ticket
+                </button>
+                {% else %}
+                <button class="btn btn-primary" onclick="reopenTicket('{{ ticket.ticket_id }}')">
+                    <i class="fas fa-unlock me-1"></i>Reopen Ticket
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transcript Information -->
+{% if ticket.transcript %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-file-alt me-2"></i>Transcript
+                </h5>
+            </div>
+            <div class="card-body">
+                <p><strong>File:</strong> {{ ticket.transcript.file_path }}</p>
+                <p><strong>Generated:</strong> {{ ticket.transcript.created_at }}</p>
+                <p class="text-muted">Transcript has been generated and distributed to relevant parties.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function claimTicket(ticketId) {
+    fetch(`/api/ticket/${ticketId}/claim`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            action: 'claim',
+            user_id: 'dashboard-user'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error claiming ticket');
+        }
+    });
+}
+
+function unclaimTicket(ticketId) {
+    fetch(`/api/ticket/${ticketId}/claim`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            action: 'unclaim'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error unclaiming ticket');
+        }
+    });
+}
+
+function closeTicket(ticketId) {
+    if (confirm('Are you sure you want to close this ticket?')) {
+        fetch(`/api/ticket/${ticketId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                status: 'closed'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error closing ticket');
+            }
+        });
+    }
+}
+
+function reopenTicket(ticketId) {
+    if (confirm('Are you sure you want to reopen this ticket?')) {
+        fetch(`/api/ticket/${ticketId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                status: 'open'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error reopening ticket');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

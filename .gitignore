@@ -1,0 +1,38 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets & sensitive files
+.env
+*.env
+secrets.txt
+bot_token.txt
+bot_start_time.txt
+
+# Database (contains private data)
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Transcripts (private user data)
+transcripts/
+*.html
+
+# Replit internal
+.replit
+replit.nix
+.local/
+
+# Attached assets (may contain sensitive screenshots)
+attached_assets/

@@ -1,0 +1,3 @@
+- [I2C stuck root cause](i2c-stuck-fix.md) — ticket_data was sqlite3.Row (not dict) causing .get() to fail silently in approve_done
+- [Tax system architecture](tax-system.md) — Full tax system: DB tables, rate gap formula, blockchain polling, commands
+- [Team Nexus bot architecture](nexus-bot.md) — Key IDs, security patterns, and multi-system implementation decisions

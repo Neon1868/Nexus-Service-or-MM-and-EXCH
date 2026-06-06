@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto X Ticket Bot - Enhanced Dashboard</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Socket.IO -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.1/socket.io.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --info-color: #17a2b8;
+            --dark-color: #343a40;
+            --light-color: #f8f9fa;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .container-fluid {
+            padding: 2rem;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .page-title {
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+        
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .nav-pills .nav-link.active {
+            background: var(--primary-color);
+        }
+        
+        .progress {
+            height: 8px;
+            border-radius: 10px;
+        }
+        
+        .alert-glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-robot me-2"></i>
+                Crypto X Ticket Bot
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/admin"><i class="fas fa-cog me-1"></i> Admin Panel</a>
+                <a class="nav-link" href="/auto-responses"><i class="fas fa-robot me-1"></i> Auto Responses</a>
+                <a class="nav-link" href="/role-management"><i class="fas fa-users-cog me-1"></i> Roles</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <h1 class="page-title text-center">
+            <i class="fas fa-chart-line me-3"></i>
+            Enhanced Dashboard
+        </h1>
+        
+        <!-- Real-time Status -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert alert-glass alert-dismissible fade show" role="alert">
+                    <i class="fas fa-circle text-success pulse me-2"></i>
+                    <strong>Bot Status:</strong> Online and monitoring tickets 24/7
+                    <span class="badge bg-success ms-2" id="uptime">{{ stats.uptime }}</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Statistics -->
+        <div class="row">
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card text-center">
+                    <i class="fas fa-ticket-alt stat-icon text-primary"></i>
+                    <div class="stat-number text-primary" id="total-tickets">{{ stats.total_tickets }}</div>
+                    <div class="stat-label">Total Tickets</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card text-center">
+                    <i class="fas fa-folder-open stat-icon text-success"></i>
+                    <div class="stat-number text-success" id="open-tickets">{{ stats.open_tickets }}</div>
+                    <div class="stat-label">Open Tickets</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card text-center">
+                    <i class="fas fa-check-circle stat-icon text-info"></i>
+                    <div class="stat-number text-info" id="claimed-tickets">{{ stats.claimed_tickets }}</div>
+                    <div class="stat-label">Claimed Tickets</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card text-center">
+                    <i class="fas fa-lock stat-icon text-secondary"></i>
+                    <div class="stat-number text-secondary" id="closed-tickets">{{ stats.closed_tickets }}</div>
+                    <div class="stat-label">Closed Tickets</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Statistics -->
+        <div class="row">
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card text-center">
+                    <i class="fas fa-robot stat-icon text-warning"></i>
+                    <div class="stat-number text-warning" id="auto-responses">{{ stats.total_responses }}</div>
+                    <div class="stat-label">Auto Responses</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card text-center">
+                    <i class="fas fa-smile stat-icon text-info"></i>
+                    <div class="stat-number text-info" id="auto-reactions">{{ stats.total_reactions }}</div>
+                    <div class="stat-label">Auto Reactions</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card text-center">
+                    <i class="fas fa-users stat-icon text-purple"></i>
+                    <div class="stat-number text-purple" id="total-roles">{{ stats.total_roles }}</div>
+                    <div class="stat-label">Configured Roles</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card text-center">
+                    <i class="fas fa-clock stat-icon text-danger"></i>
+                    <div class="stat-number text-danger" id="recent-tickets">{{ stats.recent_tickets }}</div>
+                    <div class="stat-label">Last 24h</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Analytics -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="chart-container">
+                    <h4><i class="fas fa-chart-line me-2"></i>Ticket Activity (Last 30 Days)</h4>
+                    <canvas id="activityChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container">
+                    <h4><i class="fas fa-chart-pie me-2"></i>Category Distribution</h4>
+                    <canvas id="categoryChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row">
+            <div class="col-12">
+                <div class="stat-card">
+                    <h4><i class="fas fa-bolt me-2"></i>Quick Actions</h4>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <button class="btn btn-glass w-100 mb-2" onclick="openAdminPanel()">
+                                <i class="fas fa-cogs me-2"></i>Admin Panel
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-glass w-100 mb-2" onclick="manageResponses()">
+                                <i class="fas fa-robot me-2"></i>Auto Responses
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-glass w-100 mb-2" onclick="manageRoles()">
+                                <i class="fas fa-users-cog me-2"></i>Role Settings
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-glass w-100 mb-2" onclick="viewAnalytics()">
+                                <i class="fas fa-chart-bar me-2"></i>Analytics
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Initialize Socket.IO
+        const socket = io();
+        
+        // Charts
+        let activityChart, categoryChart;
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Enhanced Dashboard loaded successfully');
+            initializeCharts();
+            startRealTimeUpdates();
+        });
+        
+        // Socket.IO event handlers
+        socket.on('connect', function() {
+            console.log('Connected to server');
+        });
+        
+        socket.on('stats_update', function(stats) {
+            updateStatistics(stats);
+        });
+        
+        socket.on('ticket_update', function(data) {
+            console.log('Ticket update received:', data);
+            requestStatsUpdate();
+        });
+        
+        // Initialize charts
+        function initializeCharts() {
+            // Activity Chart
+            const activityCtx = document.getElementById('activityChart').getContext('2d');
+            activityChart = new Chart(activityCtx, {
+                type: 'line',
+                data: {
+                    labels: [], // Will be populated with API data
+                    datasets: [{
+                        label: 'Tickets Created',
+                        data: [],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+            
+            // Category Chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            categoryChart = new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: {{ stats.category_stats | map(attribute='category') | list | tojson }},
+                    datasets: [{
+                        data: {{ stats.category_stats | map(attribute='count') | list | tojson }},
+                        backgroundColor: [
+                            '#3498db', '#e74c3c', '#2ecc71', '#f39c12',
+                            '#9b59b6', '#1abc9c', '#34495e', '#e67e22'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Update statistics in real-time
+        function updateStatistics(stats) {
+            document.getElementById('total-tickets').textContent = stats.total_tickets;
+            document.getElementById('open-tickets').textContent = stats.open_tickets;
+            document.getElementById('claimed-tickets').textContent = stats.claimed_tickets;
+            document.getElementById('closed-tickets').textContent = stats.closed_tickets;
+            document.getElementById('auto-responses').textContent = stats.total_responses;
+            document.getElementById('auto-reactions').textContent = stats.total_reactions;
+            document.getElementById('total-roles').textContent = stats.total_roles;
+            document.getElementById('recent-tickets').textContent = stats.recent_tickets;
+            document.getElementById('uptime').textContent = stats.uptime;
+            
+            // Update category chart
+            if (categoryChart && stats.category_stats) {
+                categoryChart.data.labels = stats.category_stats.map(cat => cat.category);
+                categoryChart.data.datasets[0].data = stats.category_stats.map(cat => cat.count);
+                categoryChart.update();
+            }
+        }
+        
+        // Start real-time updates
+        function startRealTimeUpdates() {
+            // Request initial stats
+            socket.emit('request_stats');
+            
+            // Update every 30 seconds
+            setInterval(() => {
+                socket.emit('request_stats');
+            }, 30000);
+        }
+        
+        // Request stats update
+        function requestStatsUpdate() {
+            socket.emit('request_stats');
+        }
+        
+        // Quick action functions
+        function openAdminPanel() {
+            window.open('/admin', '_blank');
+        }
+        
+        function manageResponses() {
+            window.open('/auto-responses', '_blank');
+        }
+        
+        function manageRoles() {
+            window.open('/role-management', '_blank');
+        }
+        
+        function viewAnalytics() {
+            // Load analytics data
+            fetch('/api/analytics')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Analytics data:', data);
+                    // Update activity chart with real data
+                    if (activityChart && data.daily_activity) {
+                        activityChart.data.labels = data.daily_activity.map(day => day.date);
+                        activityChart.data.datasets[0].data = data.daily_activity.map(day => day.count);
+                        activityChart.update();
+                    }
+                })
+                .catch(error => console.error('Error loading analytics:', error));
+        }
+        
+        // Load analytics on page load
+        viewAnalytics();
+    </script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# This file ensures the transcripts directory is created and tracked in git
+# Transcript files will be generated here when tickets are closed

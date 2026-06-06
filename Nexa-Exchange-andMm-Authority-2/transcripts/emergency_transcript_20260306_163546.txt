@@ -1,0 +1,15 @@
+
+EMERGENCY TRANSCRIPT GENERATED
+Generated: 2026-03-06 16:35:46.856538
+Channel: 🤖﹒staff-cmd﹒𓂃 (ID: 1474293174254964746)
+Reason: Primary transcript generation failed
+
+Ticket Information:
+No ticket data available
+
+Error: 'NoneType' object has no attribute 'get'
+
+Note: This is an emergency backup transcript. 
+The original transcript generation failed, but this ensures 
+you have some record of the ticket.
+                

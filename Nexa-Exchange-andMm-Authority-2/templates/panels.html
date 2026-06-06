@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Panels - Ticket System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-cogs me-2"></i>Panels
+            </h1>
+        </div>
+    </div>
+</div>
+
+<!-- Panels List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">All Panels</h5>
+            </div>
+            <div class="card-body">
+                {% if panels %}
+                <div class="row">
+                    {% for panel in panels %}
+                    <div class="col-lg-6 mb-4">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">{{ panel.panel_name }}</h6>
+                                {% if panel.channel_id %}
+                                    <span class="badge bg-success">Deployed</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Not Deployed</span>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-12">
+                                        <h6>Categories</h6>
+                                        {% if panel.categories %}
+                                            {% for category in panel.categories %}
+                                            <span class="badge bg-info me-1">{{ category }}</span>
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="text-muted">No categories</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-12">
+                                        <h6>Support Roles</h6>
+                                        {% if panel.support_roles %}
+                                            {% for role_id in panel.support_roles %}
+                                            <span class="badge bg-secondary me-1">{{ role_id }}</span>
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="text-muted">No roles assigned</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-12">
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>Created: {{ panel.created_at }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="fas fa-cogs fa-4x mb-3"></i>
+                    <h5>No panels configured</h5>
+                    <p>No panels have been created yet. Use Discord commands to create and configure panels.</p>
+                    <div class="mt-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Getting Started</h6>
+                                <p class="mb-2">Use these Discord commands to create panels:</p>
+                                <ul class="list-unstyled">
+                                    <li><code>!panel create &lt;name&gt;</code> - Create a new panel</li>
+                                    <li><code>!panel add &lt;name&gt; &lt;category&gt;</code> - Add category to panel</li>
+                                    <li><code>!panel role &lt;name&gt; @role</code> - Add support role</li>
+                                    <li><code>!panel deploy &lt;name&gt;</code> - Deploy panel to channel</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Available Categories Reference -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Available Categories
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for cat_id, cat_info in categories.items() %}
+                    <div class="col-md-4 mb-3">
+                        <div class="border rounded p-3">
+                            <h6>{{ cat_id }}</h6>
+                            <p class="mb-1">{{ cat_info.name }}</p>
+                            <small class="text-muted">
+                                Fields: 
+                                {% for field in cat_info.form_fields %}
+                                {{ field }}{% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

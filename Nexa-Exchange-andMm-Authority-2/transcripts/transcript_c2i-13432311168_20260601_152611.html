@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transcript - completed-c2i-neon-rahena</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#36393f;color:#dcddde;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:15px;line-height:1.4}
+a{color:#00aff4;text-decoration:none}
+a:hover{text-decoration:underline}
+.header{background:#2f3136;padding:16px 20px;display:flex;align-items:center;gap:14px;border-bottom:2px solid #202225;position:sticky;top:0;z-index:10}
+.server-icon{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.server-icon-placeholder{width:52px;height:52px;border-radius:50%;background:#5865f2;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.header-info .server-name{font-size:17px;font-weight:700;color:#fff}
+.header-info .channel-name{font-size:13px;color:#8e9297;margin-top:2px}
+.header-info .msg-total{font-size:12px;color:#72767d;margin-top:2px}
+.participants{background:#2f3136;padding:12px 20px;border-bottom:1px solid #202225;display:flex;flex-wrap:wrap;gap:8px}
+.participant{display:flex;align-items:center;gap:8px;background:#36393f;border-radius:8px;padding:6px 10px}
+.participant-avatar{width:28px;height:28px;border-radius:50%}
+.participant-tag{color:#72767d;font-size:12px;margin-left:4px}
+.msg-count-badge{background:#5865f2;color:#fff;font-size:11px;padding:2px 6px;border-radius:10px;margin-left:6px}
+.messages{padding:16px 20px;max-width:900px;margin:0 auto}
+.msg-group{display:flex;gap:14px;padding:4px 0 4px 0;margin-top:12px}
+.msg-group-extra{display:flex;gap:14px;padding:1px 0;margin-left:54px}
+.msg-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;margin-top:2px}
+.msg-body{flex:1;min-width:0}
+.msg-header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.msg-author{font-weight:600;font-size:15px}
+.msg-ts{color:#72767d;font-size:12px}
+.bot-badge{background:#5865f2;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;font-weight:600;margin-left:4px;vertical-align:middle}
+.msg-text{color:#dcddde;word-break:break-word;white-space:pre-wrap}
+.msg-empty{color:#72767d;font-style:italic}
+.msg-error{color:#ed4245;font-style:italic;font-size:12px}
+.hover-ts{color:#72767d;font-size:11px;min-width:40px;padding-top:3px;flex-shrink:0;text-align:right;opacity:0;transition:opacity 0.15s}
+.msg-group-extra:hover .hover-ts{opacity:1}
+.attachment{margin-top:6px}
+.att-image{max-width:400px;max-height:300px;border-radius:4px;display:block}
+.file-att{background:#2f3136;padding:8px 12px;border-radius:4px;font-size:13px}
+.embed{background:#2f3136;border-radius:0 4px 4px 0;padding:10px 14px;margin-top:6px;max-width:480px}
+.embed-author{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:13px;font-weight:600;color:#dcddde}
+.embed-author-icon{width:20px;height:20px;border-radius:50%}
+.embed-title{font-weight:700;color:#fff;margin-bottom:6px;font-size:15px}
+.embed-title a{color:#00aff4}
+.embed-desc{color:#dcddde;font-size:14px;margin-bottom:8px}
+.embed-fields{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.embed-field{min-width:140px;flex:1}
+.embed-field.inline{flex:0 1 auto;min-width:120px}
+.field-name{font-weight:700;font-size:12px;color:#dcddde;margin-bottom:2px}
+.field-value{font-size:13px;color:#dcddde}
+.embed-image{max-width:400px;max-height:300px;border-radius:4px;margin-top:8px;display:block}
+.embed-thumbnail{width:80px;height:80px;border-radius:4px;float:right;margin-left:10px;object-fit:cover}
+.embed-footer{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#72767d;border-top:1px solid #40444b;padding-top:6px}
+.footer-icon{width:16px;height:16px;border-radius:50%}
+.reactions{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.reaction{background:#2f3136;border:1px solid #40444b;border-radius:8px;padding:3px 8px;font-size:13px;cursor:default}
+.footer-bar{background:#2f3136;text-align:center;padding:14px;color:#72767d;font-size:12px;border-top:1px solid #202225;margin-top:20px}
+@media(max-width:600px){.att-image,.embed-image{max-width:100%}.embed{max-width:100%}}
+</style>
+</head>
+<body>
+<div class="header">
+<img src="https://cdn.discordapp.com/icons/1510835355262128148/4128556f220b93851d75aca0db159c1a.png?size=64" class="server-icon">
+<div class="header-info">
+<div class="server-name">Nexus MM &amp; Exch</div>
+<div class="channel-name">#completed-c2i-neon-rahena</div>
+<div class="msg-total">6 messages</div>
+</div>
+</div>
+<div class="participants"><div class="participant"><img src="https://cdn.discordapp.com/avatars/1510837120774832228/2fc066281a4f06b359c3807ef220f1cf.png?size=64" class="participant-avatar"><div><span style="color:#000103">Nexus Helper</span><span class="participant-tag">Nexus Helper#7321</span></div><span class="msg-count-badge">6 msgs</span></div></div>
+<div class="messages"><div class="msg-group">
+<img src="https://cdn.discordapp.com/avatars/1510837120774832228/2fc066281a4f06b359c3807ef220f1cf.png?size=64" class="msg-avatar" loading="lazy">
+<div class="msg-body">
+<div class="msg-header">
+<span class="msg-author" style="color:#000103">Nexus Helper</span><span class="bot-badge">BOT</span>
+<span class="msg-ts">Jun 01, 2026 03:25 PM</span>
+</div>
+<div class="embed" style="border-left:4px solid #ffff00"><div class="embed-title"><span>🎫 Ticket: c2i-1343231116806590525-0003</span></div><div class="embed-desc">**Category:** Crypto to INR<br>**Created by:** &lt;@1343231116806590525&gt;</div><div class="embed-fields"><div class="embed-field"><div class="field-name">Ticket Details</div><div class="field-value">**Inr Amount:** 6<br>**Crypto Type:** USDT</div></div><div class="embed-field"><div class="field-name">💱 Calculated Amount</div><div class="field-value">**$594.00**<br>Paying $6.0 → Receiving ₹594.00 (Rate: 99.0)</div></div><div class="embed-field inline"><div class="field-name">Status</div><div class="field-value">🟢 Open</div></div><div class="embed-field inline"><div class="field-name">Claimed by</div><div class="field-value">&lt;@1468447506609213523&gt;</div></div></div></div>
+</div>
+</div><div class="msg-group-extra">
+<span class="hover-ts">Jun 01, 2026 03:25 PM</span>
+<div class="msg-body"><div class="msg-text msg-empty">[No content]</div></div>
+</div><div class="msg-group-extra">
+<span class="hover-ts">Jun 01, 2026 03:25 PM</span>
+<div class="msg-body"><div class="msg-text">&lt;@1343231116806590525&gt; New ticket created!</div></div>
+</div><div class="msg-group-extra">
+<span class="hover-ts">Jun 01, 2026 03:25 PM</span>
+<div class="msg-body"><div class="embed" style="border-left:4px solid #ffff00"><div class="embed-title"><span>Welcome to your ticket!</span></div><div class="embed-desc">A support member will be with you shortly. Please describe your issue in detail.</div></div></div>
+</div><div class="msg-group-extra">
+<span class="hover-ts">Jun 01, 2026 03:25 PM</span>
+<div class="msg-body"><div class="embed" style="border-left:4px solid #ffff00"><div class="embed-title"><span>✅ Ticket Claimed</span></div><div class="embed-desc">Ticket has been claimed by &lt;@1468447506609213523&gt;</div></div></div>
+</div><div class="msg-group-extra">
+<span class="hover-ts">Jun 01, 2026 03:26 PM</span>
+<div class="msg-body"><div class="msg-text">&lt;@1343231116806590525&gt;</div><div class="embed" style="border-left:4px solid #ffff00"><div class="embed-title"><span>✅ Ticket Completion Confirmation</span></div><div class="embed-desc">&lt;@1468447506609213523&gt; has marked this ticket as completed.<br><br>**Please approve to generate the vouch:**</div></div></div>
+</div></div>
+<div class="footer-bar">Transcript generated June 01, 2026 at 03:26 PM &bull; Team Nexus | MM &amp; EXCH</div>
+</body>
+</html>
